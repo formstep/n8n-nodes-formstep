@@ -3,7 +3,7 @@ import type { IAuthenticateGeneric, Icon, ICredentialTestRequest, ICredentialTyp
 import { FORMSTEP_API_KEY_CREDENTIAL_TYPE, FORMSTEP_API_RESOURCE_URL } from '../nodes/Formstep/constants'
 
 /**
- * A Formstep API key, created under OAuth and API Keys in the Formstep
+ * A Formstep API key, created under API Keys in the Formstep
  * dashboard. Works on n8n Cloud and self-hosted n8n alike: unlike the OAuth2
  * credential, it needs no client registration and no redirect URL.
  */
@@ -28,7 +28,7 @@ export class FormstepApi implements ICredentialType {
       default: '',
       required: true,
       description:
-        'An API key of the Formstep workspace n8n may use. Create one in Formstep under OAuth and API Keys › Create token, with Expiration set to No expiration. A key reaches one workspace only.',
+        'An API key of the Formstep workspace n8n may use. Create one in Formstep under API Keys › Create token, with Expiration set to No expiration. A key reaches one workspace only.',
     },
     {
       displayName: 'Server URL',

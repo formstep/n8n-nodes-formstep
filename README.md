@@ -31,7 +31,7 @@ You need n8n 2.30 or newer, and an n8n that Formstep can reach over HTTPS: set `
 
 Each node has an **Authentication** choice:
 
-- **API Key**, the default, works on n8n Cloud and self-hosted n8n. In Formstep, open **OAuth and API Keys**, select **Create token**, set **Expiration** to **No expiration** and copy the key. In n8n, create a **Formstep API** credential and paste it. A key reaches one workspace. A key created with 30 or 90 days stops working on that date.
+- **API Key**, the default, works on n8n Cloud and self-hosted n8n. In Formstep, open **API Keys**, select **Create token**, set **Expiration** to **No expiration** and copy the key. In n8n, create a **Formstep API** credential and paste it. A key reaches one workspace. A key created with 30 or 90 days stops working on that date.
 - **OAuth2** works on self-hosted n8n only. Create a **Formstep OAuth2 API** credential, select **Connect my account**, sign in to Formstep and pick the workspace n8n may use. n8n registers itself with Formstep, and the connection refreshes itself while you use it at least once every 30 days.
 
 Nodes saved before version 0.14.0 keep their OAuth2 credential. See [Connect Formstep to n8n](https://docs.formstep.io/guides/n8n/connect/).
