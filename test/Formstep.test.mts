@@ -156,14 +156,17 @@ describe('Formstep node description', () => {
   it('is registered next to the trigger in package.json', () => {
     const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string; n8n: { nodes: string[] } }
 
-    expect(pkg.version).toBe('0.15.0')
+    expect(pkg.version).toBe('0.15.1')
     expect(pkg.n8n.nodes).toEqual(['dist/nodes/Formstep/Formstep.node.js', 'dist/nodes/Formstep/FormstepTrigger.node.js'])
   })
 
-  it('ships codex metadata like the trigger', () => {
+  it('names the node and its default version in its codex, as n8n verification reads them', () => {
     const codex = JSON.parse(readFileSync(new URL('../nodes/Formstep/Formstep.node.json', import.meta.url), 'utf8')) as Record<string, unknown>
+    const { name, defaultVersion } = new Formstep().description
 
-    expect(codex).toMatchObject({ node: 'n8n-nodes-formstep', nodeVersion: '1.0', codexVersion: '1.0' })
+    expect(codex).toMatchObject({ node: 'n8n-nodes-formstep.formstep', nodeVersion: '5.0', codexVersion: '1.0' })
+    expect(codex.node).toBe(`n8n-nodes-formstep.${name}`)
+    expect(codex.nodeVersion).toBe(defaultVersion?.toFixed(1))
   })
 
   it('ships an importable example workflow that creates a request, waits, and reads the outcome', () => {

@@ -1,6 +1,6 @@
 {
-  "node": "n8n-nodes-formstep",
-  "nodeVersion": "1.0",
+  "node": "n8n-nodes-formstep.formstepTrigger",
+  "nodeVersion": "1.2",
   "codexVersion": "1.0",
   "categories": ["Marketing & Content", "Productivity"],
   "resources": {

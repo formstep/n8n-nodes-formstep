@@ -225,13 +225,16 @@ describe('Formstep Trigger description', () => {
 
   it('ships codex metadata for n8n discovery and documentation', () => {
     const codex = JSON.parse(readFileSync(new URL('../nodes/Formstep/FormstepTrigger.node.json', import.meta.url), 'utf8')) as Record<string, unknown>
+    const { name, defaultVersion } = new FormstepTrigger().description
 
     expect(codex).toMatchObject({
-      node: 'n8n-nodes-formstep',
-      nodeVersion: '1.0',
+      node: 'n8n-nodes-formstep.formstepTrigger',
+      nodeVersion: '1.2',
       codexVersion: '1.0',
       categories: ['Marketing & Content', 'Productivity'],
     })
+    expect(codex.node).toBe(`n8n-nodes-formstep.${name}`)
+    expect(codex.nodeVersion).toBe(defaultVersion?.toFixed(1))
   })
 
   it('ships an importable example workflow that reads the envelope', () => {

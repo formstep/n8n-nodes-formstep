@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented here.
 
+## 0.15.1 - 2026-12-14
+
+Answers n8n's verification review. No change to what either node does.
+
+- The codex files name each node the way n8n reads it, package name and node name joined by a dot: `n8n-nodes-formstep.formstep` and `n8n-nodes-formstep.formstepTrigger`. Their `nodeVersion` is the node's default version: `5.0` for Formstep and `1.2` for Formstep Trigger.
+- The **Formstep API** credential and the README name the page where you create a key **API Keys**, as Formstep calls it now, instead of **OAuth and API Keys**.
+
 ## 0.15.0 - 2026-11-04
 
 Prepares the node for verification by n8n, against its [verification](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines/) and [UX](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/ux-guidelines/) guidelines. Workflows saved with an older node version keep working unchanged.
