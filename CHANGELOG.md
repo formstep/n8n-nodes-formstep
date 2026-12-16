@@ -10,6 +10,7 @@ Brings the node's help text in line with the n8n guides, checked on n8n Cloud. N
 - **External ID** says that the same External ID and values within 30 days return the first request, and that with Wait for the Outcome on it must be new for every run, such as by adding the execution ID. The Get Many filter says it matches exactly.
 - Documentation links point at `formstep.io/docs` instead of `docs.formstep.io`, which redirects there.
 - The claim documents example notes that its save-to-disk node works on self-hosted n8n only.
+- The invoice example's no-answer node is now **No answer: hand it to a person**, with a task for your team instead of a message to the supplier: Formstep reminds the supplier while the request is open, and the branch runs only once it has ended.
 - The README follows the new guides: the core guide first, import with **Import JSON**, and no n8n version claims.
 
 ## 0.15.1 - 2026-12-14
