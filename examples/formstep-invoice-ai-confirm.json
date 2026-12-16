@@ -16,7 +16,7 @@
             {
               "id": "5e75e75e-0000-4000-8000-000000000029",
               "name": "invoiceUrl",
-              "value": "https://docs.formstep.io/guides/n8n/samples/invoice.pdf",
+              "value": "https://formstep.io/docs/guides/n8n/samples/invoice.pdf",
               "type": "string"
             },
             {
@@ -310,14 +310,14 @@
           "assignments": [
             {
               "id": "5e75e75e-0000-4000-8000-000000000042",
-              "name": "to",
+              "name": "supplierEmail",
               "value": "={{ $('Invoice').item.json.supplierEmail }}",
               "type": "string"
             },
             {
               "id": "5e75e75e-0000-4000-8000-000000000043",
-              "name": "message",
-              "value": "=We still need you to confirm invoice {{ $('Read the invoice with AI').item.json.output.invoice_number }} ({{ $json.body.type }}).",
+              "name": "task",
+              "value": "=Invoice {{ $('Read the invoice with AI').item.json.output.invoice_number }} was not confirmed before the request ended ({{ $json.body.type }}). Call the supplier.",
               "type": "string"
             }
           ]
@@ -328,7 +328,7 @@
       "typeVersion": 3.4,
       "position": [2000, 120],
       "id": "a1b2c3d4-0000-4000-8000-000000000044",
-      "name": "No answer: chase the supplier"
+      "name": "No answer: hand it to a person"
     }
   ],
   "pinData": {
@@ -440,7 +440,7 @@
         ],
         [
           {
-            "node": "No answer: chase the supplier",
+            "node": "No answer: hand it to a person",
             "type": "main",
             "index": 0
           }

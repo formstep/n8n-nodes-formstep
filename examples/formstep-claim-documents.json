@@ -174,7 +174,9 @@
       "typeVersion": 1.1,
       "position": [1760, -100],
       "id": "a1b2c3d4-0000-4000-8000-000000000059",
-      "name": "Save to the claim folder"
+      "name": "Save to the claim folder",
+      "notes": "Self-hosted n8n only: it writes to n8n's own disk. On n8n Cloud, delete it and save each file with a storage node, such as Google Drive › Upload file.",
+      "notesInFlow": true
     },
     {
       "parameters": {

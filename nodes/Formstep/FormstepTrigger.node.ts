@@ -128,7 +128,7 @@ function assertHttpsWebhookUrl(context: IHookFunctions, webhookUrl: string): voi
   if (webhookUrl.startsWith('https://')) return
   throw new NodeOperationError(context.getNode(), `Formstep sends events to HTTPS addresses only, and this webhook URL is ${webhookUrl}`, {
     description:
-      "Set n8n's WEBHOOK_URL (published workflows) and N8N_EDITOR_BASE_URL ('Execute step') to its public HTTPS address, restart n8n and try again. See https://docs.formstep.io/guides/n8n/install-the-node/#public-address",
+      "Set n8n's WEBHOOK_URL (published workflows) and N8N_EDITOR_BASE_URL ('Execute step') to its public HTTPS address, restart n8n and try again. See https://formstep.io/docs/guides/n8n/install-the-node/#public-address",
   })
 }
 
