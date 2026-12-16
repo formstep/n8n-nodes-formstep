@@ -23,9 +23,9 @@ Import one with **Workflows › Import from File**, then pick your credential an
 
 ## Install
 
-On self-hosted n8n, open **Settings › Community Nodes**, select **Install** and enter `n8n-nodes-formstep`. On n8n Cloud, the node can be installed once n8n has verified it.
+n8n has verified the node, so it runs on n8n Cloud and on self-hosted n8n. The instance owner or an admin opens the nodes panel, searches for **Formstep** and selects **Install**. On self-hosted n8n you can also open **Settings › Community Nodes**, select **Install** and enter `n8n-nodes-formstep`.
 
-You need n8n 2.30 or newer, and an n8n that Formstep can reach over HTTPS: set `WEBHOOK_URL` and `N8N_EDITOR_BASE_URL` to its public address. n8n 2.46 offers the node as an AI agent tool without further setup; if it does not show up as a tool on an older n8n, start n8n with `N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true`. See [Install the Formstep node in n8n](https://docs.formstep.io/guides/n8n/install-the-node/).
+A self-hosted n8n needs version 2.30 or newer, and Formstep must reach it over HTTPS: set `WEBHOOK_URL` and `N8N_EDITOR_BASE_URL` to its public address. An n8n Cloud instance has one already. n8n 2.46 offers the node as an AI agent tool without further setup; if it does not show up as a tool on an older n8n, start n8n with `N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true`. See [Install the Formstep node in n8n](https://docs.formstep.io/guides/n8n/install-the-node/).
 
 ## Connect
 
