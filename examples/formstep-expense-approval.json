@@ -58,7 +58,7 @@
             {
               "id": "5e75e75e-0000-4000-8000-000000000009",
               "name": "receiptUrl",
-              "value": "https://docs.formstep.io/guides/n8n/samples/hotel-receipt.pdf",
+              "value": "https://formstep.io/docs/guides/n8n/samples/hotel-receipt.pdf",
               "type": "string"
             }
           ]

@@ -155,7 +155,7 @@ function readInlineForm(context: IExecuteFunctions, itemIndex: number): Record<s
     throw new NodeOperationError(context.getNode(), "'Form Blocks' must be a JSON array of blocks", {
       itemIndex,
       description:
-        'Write it as [ { "type": "text", "key": "full_name", "title": "Your name" } ]. Every block type is in https://docs.formstep.io/requests/inline-forms/',
+        'Write it as [ { "type": "text", "key": "full_name", "title": "Your name" } ]. Every block type is in https://formstep.io/docs/developers/inline-forms/',
     })
   }
   const options = context.getNodeParameter('formOptions', itemIndex, {}) as InlineFormOptions
@@ -257,7 +257,7 @@ function readResumeUrl(context: IExecuteFunctions, itemIndex: number): string {
     throw new NodeOperationError(context.getNode(), `Formstep calls back HTTPS addresses only, and this execution's resume URL is ${resumeUrl}`, {
       itemIndex,
       description:
-        "Set n8n's WEBHOOK_URL to its public HTTPS address and restart n8n, or turn off 'Wait for the Outcome'. See https://docs.formstep.io/guides/n8n/install-the-node/#public-address",
+        "Set n8n's WEBHOOK_URL to its public HTTPS address and restart n8n, or turn off 'Wait for the Outcome'. See https://formstep.io/docs/guides/n8n/install-the-node/#public-address",
     })
   }
   return resumeUrl

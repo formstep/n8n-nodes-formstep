@@ -6,12 +6,12 @@
   "resources": {
     "credentialDocumentation": [
       {
-        "url": "https://docs.formstep.io/guides/n8n/connect/"
+        "url": "https://formstep.io/docs/guides/n8n/connect/"
       }
     ],
     "primaryDocumentation": [
       {
-        "url": "https://docs.formstep.io/guides/n8n/send-a-request/"
+        "url": "https://formstep.io/docs/guides/n8n/send-a-request/"
       }
     ]
   }

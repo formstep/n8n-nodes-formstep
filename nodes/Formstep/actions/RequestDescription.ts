@@ -195,7 +195,7 @@ const inlineFormProperties: INodeProperties[] = [
     default: BLOCKS_EXAMPLE,
     required: true,
     description:
-      'JSON array of 1 to 200 blocks in form order, each { "type", "key", ...the parameters of its type }. Set a key on every question: the answers come back under it. Types and parameters: <a href="https://docs.formstep.io/requests/inline-forms/">Create a form and a request in one call</a>.',
+      'JSON array of 1 to 200 blocks in form order, each { "type", "key", ...the parameters of its type }. Set a key on every question: the answers come back under it. Types and parameters: <a href="https://formstep.io/docs/developers/inline-forms/">Create a form and a request in one call</a>.',
   },
   {
     displayName: 'Prefill',
@@ -406,7 +406,7 @@ const createProperties: INodeProperties[] = [
     displayOptions: showFor(['create']),
     default: false,
     description:
-      "Whether to point the request callback at this execution's resume URL. Follow this node with a Wait node set to 'On Webhook Call': the workflow resumes with the request event when the request is completed, expires or is canceled.",
+      "Whether Formstep should wake this execution when the request is completed, expires or is canceled. Follow this node with a Wait node set to 'On Webhook Call' with 'HTTP Method' POST: n8n starts it at GET, and a Wait node at GET never resumes.",
   },
   {
     displayName: 'Additional Fields',
@@ -454,7 +454,7 @@ const createProperties: INodeProperties[] = [
         type: 'string',
         default: '',
         description:
-          'Your ID for this request, such as the run or ticket it belongs to. Also used as the idempotency key, so a retried run reuses the request instead of creating a second one.',
+          "Your ID for this request, such as the ticket it belongs to. Also the idempotency key: the same External ID and values within 30 days return the first request. With 'Wait for the Outcome' on, make it new for every run, such as by adding the execution's ID.",
       },
       {
         displayName: 'Language',
@@ -594,7 +594,7 @@ const getAllProperties: INodeProperties[] = [
         name: 'externalId',
         type: 'string',
         default: '',
-        description: 'Only the requests created with this external ID',
+        description: 'Only the requests created with exactly this External ID',
       },
       {
         displayName: 'Include Test Requests',

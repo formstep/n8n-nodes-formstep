@@ -16,7 +16,7 @@
             {
               "id": "5e75e75e-0000-4000-8000-000000000029",
               "name": "invoiceUrl",
-              "value": "https://docs.formstep.io/guides/n8n/samples/invoice.pdf",
+              "value": "https://formstep.io/docs/guides/n8n/samples/invoice.pdf",
               "type": "string"
             },
             {

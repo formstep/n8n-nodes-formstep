@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented here.
 
+## Unreleased
+
+Brings the node's help text in line with the n8n guides, checked on n8n Cloud. No change to what either node does.
+
+- **Wait for the Outcome** says to set the Wait node's **HTTP Method** to POST. n8n starts a Wait node at GET, and at GET it never resumes.
+- **External ID** says that the same External ID and values within 30 days return the first request, and that with Wait for the Outcome on it must be new for every run, such as by adding the execution ID. The Get Many filter says it matches exactly.
+- Documentation links point at `formstep.io/docs` instead of `docs.formstep.io`, which redirects there.
+- The claim documents example notes that its save-to-disk node works on self-hosted n8n only.
+- The README follows the new guides: the core guide first, import with **Import JSON**, and no n8n version claims.
+
 ## 0.15.1 - 2026-12-14
 
 Answers n8n's verification review. No change to what either node does.

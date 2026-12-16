@@ -17,7 +17,7 @@ export class FormstepApi implements ICredentialType {
     dark: 'file:../nodes/Formstep/formstep-logo.dark.svg',
   }
 
-  documentationUrl = 'https://docs.formstep.io/guides/n8n/connect/'
+  documentationUrl = 'https://formstep.io/docs/guides/n8n/connect/'
 
   properties: INodeProperties[] = [
     {
