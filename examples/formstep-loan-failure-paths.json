@@ -1,0 +1,498 @@
+{
+  "name": "Loan application: the happy path and the failures",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Confirm loan application details and handle failures\n\nAsk applicants to confirm the information you already have. The workflow waits until the applicant responds, even if it takes days. Valid answers are sent to your CRM, while applications that need attention are sent for manual follow-up.\n\n### How it works\n\n1. **Ask the applicant** creates a prefilled form and generates a unique link for the applicant.\n2. **Wait for the applicant** pauses the workflow until the applicant responds or the request expires.\n3. **Read the request from Formstep** retrieves the answers, and **Safe to use?** checks whether they can be used.\n4. Valid answers go to **Update the CRM**. Failed, expired or canceled requests go to **Follow-up queue**, along with the reason.\n\n### Setup\n\n1. Install the community node [n8n-nodes-formstep](https://www.npmjs.com/package/n8n-nodes-formstep) (tested with version 0.15.1) and select your Formstep credentials in both Formstep nodes.\n2. If you self-host n8n, set `WEBHOOK_URL` to a publicly accessible HTTPS address.\n3. Click **Execute workflow**, open the `url` returned by **Ask the applicant**, and complete the form.\n\nTest Mode is enabled by default. No emails are sent, and the request expires within 24 hours.\n\n### Customization\n\n- Replace **Applicant**, **Update the CRM** and **Follow-up queue** with your own apps. Process one applicant per workflow execution.\n- Disable **Test Mode** and configure **Delivery** to send the request automatically, or share the generated link yourself.\n- To test what happens when an applicant doesn't respond, set **Expires At** to `{{ $now.plus({ minutes: 2 }).toISO() }}`.",
+        "height": 688,
+        "width": 560,
+        "color": 1
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        -208
+      ],
+      "id": "720455d8-1a8a-584a-8a79-3c0c5f40e5fb",
+      "name": "Overview"
+    },
+    {
+      "parameters": {
+        "content": "## 1. Ask, then wait\n**Wait for the Outcome** gives Formstep `$execution.resumeUrl`, the address that wakes this run. Keep it secret.\n\nThe link expires after 7 days. **Limit Wait Time** is a backup of 8 days, so that the run never gives up before the link closes.",
+        "height": 688,
+        "width": 880,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -208
+      ],
+      "id": "b4834312-f9b3-5605-a890-8a5c083ae064",
+      "name": "Ask"
+    },
+    {
+      "parameters": {
+        "content": "## 2. Read the answers from Formstep\nFormstep signs its callback, but the Wait node cannot check the signature. So it only wakes the run, and the answers are read from Formstep.\n\n**Safe to use?** checks that the request is completed, belongs to this run and has every answer.",
+        "height": 688,
+        "width": 480,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        848,
+        -208
+      ],
+      "id": "fe677650-9498-5185-9457-dd0682ea432e",
+      "name": "Check"
+    },
+    {
+      "parameters": {
+        "content": "## 3. One of two ends\nA request that failed, expired, was canceled or is incomplete goes to a person, with the reason and the request ID.",
+        "height": 688,
+        "width": 320,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        -208
+      ],
+      "id": "fc2ab263-75e6-55c0-ac60-66a15929a3bf",
+      "name": "Result"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        16
+      ],
+      "id": "93b3852a-ce9d-50a4-8248-44a228a6cd41",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f6e3754-d187-5671-aa8f-dda99911fce3",
+              "name": "application_id",
+              "value": "LOAN-2001",
+              "type": "string"
+            },
+            {
+              "id": "2ab93a95-ba18-58be-96cb-7b04a8062b55",
+              "name": "first_name",
+              "value": "Ada",
+              "type": "string"
+            },
+            {
+              "id": "7f8858c5-b5e3-5fef-8a4d-98f904d0bed9",
+              "name": "email",
+              "value": "ada@example.com",
+              "type": "string"
+            },
+            {
+              "id": "1ca1123a-85e9-5d25-8287-f99245187b7a",
+              "name": "employer",
+              "value": "Acme Inc",
+              "type": "string"
+            },
+            {
+              "id": "471e30bd-c2de-51a2-ad7e-9f7209ee7e1c",
+              "name": "monthly_income",
+              "value": 4200,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        16
+      ],
+      "id": "1f6dfa37-0c3a-58f2-8847-c51cea68abbf",
+      "name": "Applicant"
+    },
+    {
+      "parameters": {
+        "resource": "request",
+        "operation": "create",
+        "formSource": "inline",
+        "formName": "Confirm your loan application",
+        "formBlocks": "[\n  {\n    \"type\": \"header\",\n    \"content\": \"Hi {{first_name}}, please confirm your loan application\"\n  },\n  {\n    \"type\": \"paragraph\",\n    \"content\": \"Application {{application_id}}. We filled in what we already have. Correct anything that has changed.\"\n  },\n  {\n    \"type\": \"hiddenField\",\n    \"key\": \"first_name\"\n  },\n  {\n    \"type\": \"hiddenField\",\n    \"key\": \"application_id\"\n  },\n  {\n    \"type\": \"text\",\n    \"key\": \"employer\",\n    \"title\": \"Employer\"\n  },\n  {\n    \"type\": \"number\",\n    \"key\": \"monthly_income\",\n    \"title\": \"Monthly income before tax (EUR)\",\n    \"min\": 1\n  },\n  {\n    \"type\": \"switch\",\n    \"key\": \"confirmed\",\n    \"title\": \"I confirm that these details are correct\",\n    \"required\": true\n  }\n]",
+        "inlinePrefill": "={{ JSON.stringify({ employer: $json.employer, monthly_income: $json.monthly_income }) }}",
+        "inlineContext": "={{ JSON.stringify({ first_name: $json.first_name, application_id: $json.application_id }) }}",
+        "inlineReadonly": "",
+        "formOptions": {},
+        "recipientEmail": "={{ $json.email }}",
+        "waitForOutcome": true,
+        "additionalFields": {
+          "recipientName": "={{ $json.first_name }}",
+          "externalId": "={{ $json.application_id }}-{{ $execution.id }}",
+          "expiresAt": "={{ $now.plus({ days: 7 }).toISO() }}",
+          "test": true
+        }
+      },
+      "type": "n8n-nodes-formstep.formstep",
+      "typeVersion": 5,
+      "position": [
+        416,
+        16
+      ],
+      "id": "0dfe51d5-f215-5111-a4e7-f6e219b6192f",
+      "name": "Ask the applicant",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 8,
+        "resumeUnit": "days",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        656,
+        16
+      ],
+      "id": "3ba45805-a1b8-547f-aa76-55106871607a",
+      "name": "Wait for the applicant",
+      "webhookId": "eb791f76-1d6c-5b23-959d-2a5867f11234"
+    },
+    {
+      "parameters": {
+        "resource": "request",
+        "operation": "get",
+        "requestId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Ask the applicant').item.json.id }}"
+        },
+        "output": "simplified"
+      },
+      "type": "n8n-nodes-formstep.formstep",
+      "typeVersion": 5,
+      "position": [
+        912,
+        16
+      ],
+      "id": "5865f750-b5f1-5ca7-b8f7-0f79788a413b",
+      "name": "Read the request from Formstep",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9bf9ca05-9cc4-52e1-bedf-28cf127141b8",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "9f3f29e0-b59a-5eea-ac1b-c6a9ef593950",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "={{ $('Ask the applicant').item.json.id }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "df428847-4f37-5a4c-9e37-0bb2705d7664",
+              "leftValue": "={{ $json.externalId }}",
+              "rightValue": "={{ $('Applicant').item.json.application_id }}-{{ $execution.id }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "5b3769ae-0b8a-5ff3-89a2-893dc0a83077",
+              "leftValue": "={{ $json.answers?.employer ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "683179cb-37d3-517f-843d-8ab7e43494a4",
+              "leftValue": "={{ $json.answers?.monthly_income ?? 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "d8349a06-a9b9-5b3f-99b2-e1fa43b8c162",
+              "leftValue": "={{ $json.answers?.confirmed === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1152,
+        16
+      ],
+      "id": "05a79de2-3454-56f0-9c94-93cda74696f2",
+      "name": "Safe to use?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f6e3754-d187-5671-aa8f-dda99911fce3",
+              "name": "application_id",
+              "value": "={{ $('Applicant').item.json.application_id }}",
+              "type": "string"
+            },
+            {
+              "id": "1ca1123a-85e9-5d25-8287-f99245187b7a",
+              "name": "employer",
+              "value": "={{ $json.answers.employer }}",
+              "type": "string"
+            },
+            {
+              "id": "471e30bd-c2de-51a2-ad7e-9f7209ee7e1c",
+              "name": "monthly_income",
+              "value": "={{ $json.answers.monthly_income }}",
+              "type": "number"
+            },
+            {
+              "id": "27b1c183-09f0-53f8-aa05-648997cec965",
+              "name": "request_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "efd11ea3-773f-5075-89bf-6f3f2d1283ba",
+              "name": "answered_at",
+              "value": "={{ $json.completedAt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1472,
+        16
+      ],
+      "id": "7e56ed41-04d9-5145-bc27-212be430d276",
+      "name": "Update the CRM"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e76d4fc-0310-5d47-9dec-f1a59309c66b",
+              "name": "reason",
+              "value": "={{ 'The form could not be made: ' + $json.error }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        656,
+        256
+      ],
+      "id": "15087ea8-1629-53d1-9f36-5860d0985649",
+      "name": "Form not created"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f6e3754-d187-5671-aa8f-dda99911fce3",
+              "name": "application_id",
+              "value": "={{ $('Applicant').item.json.application_id }}",
+              "type": "string"
+            },
+            {
+              "id": "7f8858c5-b5e3-5fef-8a4d-98f904d0bed9",
+              "name": "email",
+              "value": "={{ $('Applicant').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "27b1c183-09f0-53f8-aa05-648997cec965",
+              "name": "request_id",
+              "value": "={{ $('Ask the applicant').item.json.id ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "1e76d4fc-0310-5d47-9dec-f1a59309c66b",
+              "name": "reason",
+              "value": "={{ $json.reason ? $json.reason : $json.error ? 'Formstep could not be read. Look the request up by its ID.' : $json.status === 'expired' ? 'No answer before the deadline.' : $json.status === 'canceled' ? 'The request was canceled.' : $json.status === 'completed' ? 'Answered, but the answers did not pass the checks.' : 'The run stopped waiting and the request is still open. A late answer will be in Formstep, not in this run.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1472,
+        256
+      ],
+      "id": "6e5ccd9c-9912-5802-89e3-081537093468",
+      "name": "Follow-up queue"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Applicant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Applicant": {
+      "main": [
+        [
+          {
+            "node": "Ask the applicant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask the applicant": {
+      "main": [
+        [
+          {
+            "node": "Wait for the applicant",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form not created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for the applicant": {
+      "main": [
+        [
+          {
+            "node": "Read the request from Formstep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the request from Formstep": {
+      "main": [
+        [
+          {
+            "node": "Safe to use?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form not created": {
+      "main": [
+        [
+          {
+            "node": "Follow-up queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Safe to use?": {
+      "main": [
+        [
+          {
+            "node": "Update the CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Follow-up queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7e3f34e5-fa4e-54ef-972b-689efd69e756",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

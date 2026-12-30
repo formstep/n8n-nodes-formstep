@@ -11,6 +11,7 @@ Brings the node's help text in line with the n8n guides, checked on n8n Cloud. N
 - Documentation links point at `formstep.io/docs` instead of `docs.formstep.io`, which redirects there.
 - The claim documents example notes that its save-to-disk node works on self-hosted n8n only.
 - The invoice example's no-answer node is now **No answer: hand it to a person**, with a task for your team instead of a message to the supplier: Formstep reminds the supplier while the request is open, and the branch runs only once it has ended.
+- New example, **Loan application: the happy path and the failures**: it reads the answers back from Formstep before using them, and sends a request that could not be made, that nobody answered, or that is still open when the run stops waiting, to a follow-up queue. [What was tested](docs/loan-failure-paths.md) lists each case and its result.
 - The README follows the new guides: the core guide first, import with **Import JSON**, and no n8n version claims.
 
 ## 0.15.1 - 2026-12-14

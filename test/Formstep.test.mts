@@ -275,6 +275,23 @@ describe('example workflows', () => {
     expect(workflow.nodes.some((node) => node.type === 'n8n-nodes-base.readWriteFile')).toBe(true)
   })
 
+  it('reads the loan answers back from Formstep, and outlasts the request before giving up', () => {
+    const workflow = example('formstep-loan-failure-paths.json')
+    const [create, get] = workflow.nodes.filter((node) => node.type === 'n8n-nodes-formstep.formstep')
+    const wait = workflow.nodes.find((node) => node.type === 'n8n-nodes-base.wait')
+    const check = workflow.nodes.find((node) => node.type === 'n8n-nodes-base.if')
+    expect(create?.parameters).toMatchObject({ operation: 'create', formSource: 'inline', waitForOutcome: true })
+    expect(create?.parameters.additionalFields).toMatchObject({ expiresAt: '={{ $now.plus({ days: 7 }).toISO() }}' })
+    expect(wait?.parameters).toMatchObject({ httpMethod: 'POST', limitWaitTime: true, resumeAmount: 8, resumeUnit: 'days' })
+    expect(get?.parameters).toMatchObject({ operation: 'get', requestId: { value: `={{ $('${create!.name}').item.json.id }}` } })
+    expect(create).toMatchObject({ onError: 'continueErrorOutput', retryOnFail: true })
+    expect(workflow.connections[create!.name]?.main.map((targets) => targets[0]?.node)).toEqual([wait!.name, 'Form not created'])
+    expect(workflow.connections['Form not created']?.main[0]?.[0]?.node).toBe('Follow-up queue')
+    expect(workflow.connections[wait!.name]?.main[0]?.[0]?.node).toBe(get!.name)
+    expect(workflow.connections[get!.name]?.main[0]?.[0]?.node).toBe(check!.name)
+    expect(workflow.connections[check!.name]?.main.map((targets) => targets[0]?.node)).toEqual(['Update the CRM', 'Follow-up queue'])
+  })
+
   it('gives the agent Formstep tools with one $fromAI key per value', () => {
     const workflow = example('formstep-ai-agent-onboarding.json')
     const tools = workflow.nodes.filter((node) => node.type === 'n8n-nodes-formstep.formstepTool')
