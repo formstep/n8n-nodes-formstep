@@ -49,4 +49,4 @@ Run on 30 December 2026 on self-hosted n8n 2.48.8 (Docker, SQLite) with version 
 
 - **One form, one workflow.** Every published workflow whose trigger listens to a form gets that form's events. Give a test copy of the workflow its own copy of the form.
 - **Publish first.** The triggers only listen while the workflow is published.
-- **Update your CRM by application ID**, so that running a workflow again changes the same record instead of adding a second one.
+- **Each link can be answered once, but every run sends a new link.** Update your CRM by application ID, so that a second answer changes the same record instead of adding another one.
