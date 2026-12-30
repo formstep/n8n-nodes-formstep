@@ -3,64 +3,64 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Loan application: the happy path and the failures\n\nEvery applicant ends in one of two places: **Update the CRM** or **Follow-up queue**. The data is made up.\n\n### Set up\n1. Install the Formstep node, then pick your credential in **Ask the applicant** and **Read the request from Formstep**. There is no form to add: the first one builds it.\n2. A self-hosted n8n needs a public HTTPS address in `WEBHOOK_URL`.\n\n### Try it\nTest Mode is on: nobody gets an email. Select **Execute workflow**, then open the `url` that **Ask the applicant** returns and answer as Ada.\n\n### Try the failures\n- **Nobody answers:** set **Expires At** to `{{ $now.plus({ minutes: 2 }).toISO() }}`.\n- **The answer comes too late:** set **Limit Wait Time** to 2 minutes and answer after that.\n- **n8n restarts:** restart it while the run waits, then answer.\n\n### Go live\nTurn off Test Mode, set **Delivery** or send the `url` yourself, and replace the last two nodes with your own.",
-        "height": 600,
-        "width": 480,
+        "content": "## Confirm loan application details and handle failures\n\nAsk applicants to confirm the information you already have. The workflow waits until the applicant responds, even if it takes days. Valid answers are sent to your CRM, while applications that need attention are sent for manual follow-up.\n\n### How it works\n\n1. **Ask the applicant** creates a prefilled form and generates a unique link for the applicant.\n2. **Wait for the applicant** pauses the workflow until the applicant responds or the request expires.\n3. **Read the request from Formstep** retrieves the answers, and **Safe to use?** checks whether they can be used.\n4. Valid answers go to **Update the CRM**. Failed, expired or canceled requests go to **Follow-up queue**, along with the reason.\n\n### Setup\n\n1. Install the community node [n8n-nodes-formstep](https://www.npmjs.com/package/n8n-nodes-formstep) (tested with version 0.15.1) and select your Formstep credentials in both Formstep nodes.\n2. If you self-host n8n, set `WEBHOOK_URL` to a publicly accessible HTTPS address.\n3. Click **Execute workflow**, open the `url` returned by **Ask the applicant**, and complete the form.\n\nTest Mode is enabled by default. No emails are sent, and the request expires within 24 hours.\n\n### Customization\n\n- Replace **Applicant**, **Update the CRM** and **Follow-up queue** with your own apps. Process one applicant per workflow execution.\n- Disable **Test Mode** and configure **Delivery** to send the request automatically, or share the generated link yourself.\n- To test what happens when an applicant doesn't respond, set **Expires At** to `{{ $now.plus({ minutes: 2 }).toISO() }}`.",
+        "height": 688,
+        "width": 560,
         "color": 1
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -560,
-        -320
+        -656,
+        -208
       ],
-      "id": "67a78d24-94e2-5af1-b800-595deda6af1b",
-      "name": "Setup"
+      "id": "720455d8-1a8a-584a-8a79-3c0c5f40e5fb",
+      "name": "Overview"
     },
     {
       "parameters": {
-        "content": "## 1. Ask, then wait\n**Wait for the Outcome** passes `$execution.resumeUrl`, this run's own resume URL, to Formstep. Treat it as a secret: whoever has it can wake the run.\n\nThe request expires after 7 days, and expiry wakes the run too. **Limit Wait Time** is 8 days, a backstop for a callback that never arrives. Keep it longer than the expiry, so nobody can answer after the run has moved on.",
-        "height": 600,
-        "width": 700,
+        "content": "## 1. Ask, then wait\n**Wait for the Outcome** gives Formstep `$execution.resumeUrl`, the address that wakes this run. Keep it secret.\n\nThe link expires after 7 days. **Limit Wait Time** is a backup of 8 days, so that the run never gives up before the link closes.",
+        "height": 688,
+        "width": 880,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -60,
-        -320
+        -64,
+        -208
       ],
       "id": "b4834312-f9b3-5605-a890-8a5c083ae064",
       "name": "Ask"
     },
     {
       "parameters": {
-        "content": "## 2. Read the answers from Formstep\nFormstep signs its callback, but n8n's Wait node does not check the signature. So the callback only wakes the run, and the answers come from Formstep with your credential, by the ID of this run's request.\n\n**Safe to use?** passes only a completed request with the right request ID, the right External ID and every required answer.",
-        "height": 600,
-        "width": 460,
+        "content": "## 2. Read the answers from Formstep\nFormstep signs its callback, but the Wait node cannot check the signature. So it only wakes the run, and the answers are read from Formstep.\n\n**Safe to use?** checks that the request is completed, belongs to this run and has every answer.",
+        "height": 688,
+        "width": 480,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        680,
-        -320
+        848,
+        -208
       ],
       "id": "fe677650-9498-5185-9457-dd0682ea432e",
       "name": "Check"
     },
     {
       "parameters": {
-        "content": "## 3. One of two ends\nExpired, canceled, still open or incomplete: the follow-up queue gets the reason and the request ID, so a person can look it up.",
-        "height": 600,
-        "width": 400,
+        "content": "## 3. One of two ends\nA request that failed, expired, was canceled or is incomplete goes to a person, with the reason and the request ID.",
+        "height": 688,
+        "width": 320,
         "color": 7
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1180,
-        -320
+        1360,
+        -208
       ],
       "id": "fc2ab263-75e6-55c0-ac60-66a15929a3bf",
       "name": "Result"
@@ -71,7 +71,7 @@
       "typeVersion": 1,
       "position": [
         0,
-        20
+        16
       ],
       "id": "93b3852a-ce9d-50a4-8248-44a228a6cd41",
       "name": "When clicking ‘Execute workflow’"
@@ -117,8 +117,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        160,
-        20
+        208,
+        16
       ],
       "id": "1f6dfa37-0c3a-58f2-8847-c51cea68abbf",
       "name": "Applicant"
@@ -146,11 +146,15 @@
       "type": "n8n-nodes-formstep.formstep",
       "typeVersion": 5,
       "position": [
-        320,
-        20
+        416,
+        16
       ],
       "id": "0dfe51d5-f215-5111-a4e7-f6e219b6192f",
-      "name": "Ask the applicant"
+      "name": "Ask the applicant",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -165,8 +169,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        480,
-        20
+        656,
+        16
       ],
       "id": "3ba45805-a1b8-547f-aa76-55106871607a",
       "name": "Wait for the applicant",
@@ -186,8 +190,8 @@
       "type": "n8n-nodes-formstep.formstep",
       "typeVersion": 5,
       "position": [
-        740,
-        20
+        912,
+        16
       ],
       "id": "5865f750-b5f1-5ca7-b8f7-0f79788a413b",
       "name": "Read the request from Formstep",
@@ -270,8 +274,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        940,
-        20
+        1152,
+        16
       ],
       "id": "05a79de2-3454-56f0-9c94-93cda74696f2",
       "name": "Safe to use?"
@@ -317,11 +321,34 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1320,
-        -60
+        1472,
+        16
       ],
       "id": "7e56ed41-04d9-5145-bc27-212be430d276",
       "name": "Update the CRM"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e76d4fc-0310-5d47-9dec-f1a59309c66b",
+              "name": "reason",
+              "value": "={{ 'The form could not be made: ' + $json.error }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        656,
+        256
+      ],
+      "id": "15087ea8-1629-53d1-9f36-5860d0985649",
+      "name": "Form not created"
     },
     {
       "parameters": {
@@ -342,13 +369,13 @@
             {
               "id": "27b1c183-09f0-53f8-aa05-648997cec965",
               "name": "request_id",
-              "value": "={{ $('Ask the applicant').item.json.id }}",
+              "value": "={{ $('Ask the applicant').item.json.id ?? '' }}",
               "type": "string"
             },
             {
               "id": "1e76d4fc-0310-5d47-9dec-f1a59309c66b",
               "name": "reason",
-              "value": "={{ $json.error ? 'Formstep could not be read. Look the request up by its ID.' : $json.status === 'expired' ? 'No answer before the deadline.' : $json.status === 'canceled' ? 'The request was canceled.' : $json.status === 'completed' ? 'Answered, but the answers did not pass the checks.' : 'The run stopped waiting and the request is still open. A late answer will be in Formstep, not in this run.' }}",
+              "value": "={{ $json.reason ? $json.reason : $json.error ? 'Formstep could not be read. Look the request up by its ID.' : $json.status === 'expired' ? 'No answer before the deadline.' : $json.status === 'canceled' ? 'The request was canceled.' : $json.status === 'completed' ? 'Answered, but the answers did not pass the checks.' : 'The run stopped waiting and the request is still open. A late answer will be in Formstep, not in this run.' }}",
               "type": "string"
             }
           ]
@@ -358,8 +385,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1320,
-        120
+        1472,
+        256
       ],
       "id": "6e5ccd9c-9912-5802-89e3-081537093468",
       "name": "Follow-up queue"
@@ -397,6 +424,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Form not created",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -416,6 +450,17 @@
         [
           {
             "node": "Safe to use?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form not created": {
+      "main": [
+        [
+          {
+            "node": "Follow-up queue",
             "type": "main",
             "index": 0
           }
