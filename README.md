@@ -14,12 +14,13 @@ Start with [Send a request and wait for the answer](https://formstep.io/docs/gui
 | --- | --- | --- |
 | Send a request, wait for the answer and route the decision | [Send a request and wait for the answer](https://formstep.io/docs/guides/n8n/send-a-request/) | [`formstep-request-wait.json`](examples/formstep-request-wait.json), [`formstep-request-new-form.json`](examples/formstep-request-new-form.json) |
 | A manager approves an expense, with the receipt attached | [The expense approval variation](https://formstep.io/docs/guides/n8n/send-a-request/#expense-approval) | [`formstep-expense-approval.json`](examples/formstep-expense-approval.json) |
+| A customer confirms a loan application, with the failures handled | [The loan application, tested](docs/loan-failure-paths.md) | [`formstep-loan-failure-paths.json`](examples/formstep-loan-failure-paths.json) |
 | Start a workflow when a request ends or someone submits a form's public link | [Start a workflow from a Formstep event](https://formstep.io/docs/guides/n8n/public-link-submissions/) | [`formstep-submission.json`](examples/formstep-submission.json) |
 | AI reads an invoice PDF, the supplier confirms or corrects it | [Read a PDF with AI, then get it confirmed](https://formstep.io/docs/guides/n8n/read-a-pdf-with-ai/) | [`formstep-invoice-ai-confirm.json`](examples/formstep-invoice-ai-confirm.json) |
 | Ask for the documents each case needs, then file every upload | [Collect the documents each case needs](https://formstep.io/docs/guides/n8n/collect-documents/) | [`formstep-claim-documents.json`](examples/formstep-claim-documents.json) |
 | An AI agent sends, checks and chases requests | [Let an AI agent send requests](https://formstep.io/docs/guides/n8n/ai-agent-tool/) | [`formstep-ai-agent-onboarding.json`](examples/formstep-ai-agent-onboarding.json) |
 
-To import one, create a workflow, open the menu with three dots next to its name, pick **Import JSON** and choose the file. Then pick your credential and your form. The examples create test requests, so a first run emails nobody.
+To import one, create a workflow, open the menu with three dots next to its name, pick **Import JSON** and choose the file. Then pick your credential and your form. The loan and claim documents examples need no form: the workflow builds it. The examples create test requests, so a first run emails nobody.
 
 ## Install
 

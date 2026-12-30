@@ -1,0 +1,43 @@
+# The loan application, tested
+
+[`formstep-loan-failure-paths.json`](../examples/formstep-loan-failure-paths.json) asks a loan applicant to confirm their employer and income, waits for the answer, and ends in one of two places: **Update the CRM** or **Follow-up queue**. The applicant is made up, and Test Mode is on, so no invitation goes out.
+
+![The finished run on n8n: Ask the applicant, Wait for the applicant, Read the request from Formstep, Safe to use?, and one item leaving to Update the CRM](images/loan-happy-path.png)
+
+## How it protects your data
+
+- **The callback only wakes the run.** After the Wait node, the workflow reads the request from Formstep with your credential, by the ID that **Ask the applicant** returned. Nothing from the callback's body reaches the CRM.
+- **Safe to use?** lets a request through only when it is completed, its request ID and External ID are the ones this run created, and every required answer is there.
+- **The request expires before the run stops waiting**: 7 days against 8. In that order nobody can answer after the run has moved on.
+
+## What we tested
+
+Run on 30 December 2026 on self-hosted n8n 2.48.8 (Docker, SQLite) with version 0.15.1 of the node. The times were shortened for the runs marked with a star.
+
+| Case | What happened | Where it ended |
+| --- | --- | --- |
+| The applicant answers | The run resumed about a second later | Update the CRM |
+| They submit from two tabs at once | One was accepted, the other said "You have already submitted". One callback was sent | Update the CRM, once |
+| They never answer * | The request expired and woke the run. Formstep checks for expired requests every few minutes | Follow-up queue: "No answer before the deadline." |
+| n8n restarts while the run waits, then they answer | The run resumed as usual | Update the CRM |
+| They answer while n8n is down | The callback failed. Formstep sent it again, and it arrived three minutes after n8n was back | Update the CRM |
+| The callback never gets through * | The run stopped waiting at its limit, read the request and found the answers | Update the CRM |
+| They answer after the run stopped waiting * | n8n refused the callback with a 409. Formstep does not retry a 409. The answers stay in Formstep | Follow-up queue: the request is still open |
+| Someone calls the resume URL without its token | n8n answered 401, and the run kept waiting | Still waiting |
+| Someone calls the full resume URL with made-up answers | The run woke, read the request and saw it was still open. The made-up answers were ignored | Follow-up queue |
+
+![A run nobody answered: one item leaves Safe to use? to the Follow-up queue](images/loan-no-answer.png)
+
+## Late answers
+
+With the limits in the example, a late answer cannot happen: the link closes first. If you set **Limit Wait Time** shorter than **Expires At**, it can. Formstep then marks the request's callback as failed and emails the workspace owner. The run has already put the request ID in the follow-up queue, so a person can open the request in Formstep, or a workflow can read it with **Get**.
+
+## Retries
+
+Formstep tries a callback up to eight times over about four hours when n8n is unreachable or answers with a 408, a 429 or a 5xx. After that, **Replay Callback** sends it again while the run is still waiting. See [Retries](https://formstep.io/docs/developers/callbacks/#retries).
+
+## Keep in mind
+
+- **Leave the Wait node's Authentication at None.** Formstep signs every callback, but it cannot send Basic Auth, Header Auth or JWT credentials, so any other setting refuses the callback. This is why the workflow reads the answers back instead of trusting the callback.
+- **Treat the resume URL as a secret.** Whoever has all of it can wake the run early. They cannot get answers into your CRM, but the run ends in the follow-up queue.
+- **Update your CRM by application ID**, so that running a workflow again changes the same record instead of adding a second one.
