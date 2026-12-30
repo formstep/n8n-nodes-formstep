@@ -2,6 +2,8 @@
 
 There are two ways to ask a customer something in n8n and carry on when they answer. [`formstep-loan-wait-or-trigger.json`](../examples/formstep-loan-wait-or-trigger.json) has both on one canvas. One click sends the same made-up loan application each way, and each way ends in one of two places: your CRM or a follow-up queue. If Way 1 cannot make the link at all, it stops at **Link not sent**, where you add your own alert.
 
+[Watch the video](https://youtu.be/x5_tyAXFacs) (under four minutes): it goes through the workflow node by node, then shows three cases.
+
 ![The workflow on n8n: Way 1 with the Formstep Trigger on top, Way 2 with the Wait node below it](images/loan-wait-or-trigger.png)
 
 ## Which one?
