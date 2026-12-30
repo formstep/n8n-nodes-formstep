@@ -6,7 +6,7 @@
 
 ## How it protects your data
 
-- **The callback only wakes the run.** After the Wait node, the workflow reads the request from Formstep with your credential, by the ID that **Ask the applicant** returned. Nothing from the callback's body reaches the CRM.
+- **The callback only wakes the run.** Formstep signs every callback, but n8n's Wait node does not check the signature. So after the Wait node, the workflow reads the request from Formstep with your credential, by the ID that **Ask the applicant** returned. Nothing from the callback's body reaches the CRM.
 - **Safe to use?** lets a request through only when it is completed, its request ID and External ID are the ones this run created, and every required answer is there.
 - **The request expires before the run stops waiting**: 7 days against 8. In that order nobody can answer after the run has moved on.
 
@@ -38,6 +38,6 @@ Formstep tries a callback up to eight times over about four hours when n8n is un
 
 ## Keep in mind
 
-- **Leave the Wait node's Authentication at None.** Formstep signs every callback, but it cannot send Basic Auth, Header Auth or JWT credentials, so any other setting refuses the callback. This is why the workflow reads the answers back instead of trusting the callback.
+- **Leave the Wait node's Authentication at None.** It offers Basic Auth, Header Auth and JWT, and Formstep sends none of them: it signs the callback instead, in the `X-Formstep-Signature` header. The **Formstep Trigger** checks that signature by itself. After a Wait node, reading the request back does the same job without a signing secret in n8n. If you would rather check it yourself, see [Verify the signature](https://formstep.io/docs/developers/callbacks/#verify).
 - **Treat the resume URL as a secret.** Whoever has all of it can wake the run early. They cannot get answers into your CRM, but the run ends in the follow-up queue.
 - **Update your CRM by application ID**, so that running a workflow again changes the same record instead of adding a second one.

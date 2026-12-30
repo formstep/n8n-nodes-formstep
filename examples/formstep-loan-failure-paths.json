@@ -35,7 +35,7 @@
     },
     {
       "parameters": {
-        "content": "## 2. Do not trust the callback\nThe callback only wakes the run. The answers are read from Formstep with your credential, by the ID of the request this run created.\n\n**Safe to use?** passes only a completed request with the right request ID, the right External ID and every required answer.",
+        "content": "## 2. Read the answers from Formstep\nFormstep signs its callback, but n8n's Wait node does not check the signature. So the callback only wakes the run, and the answers come from Formstep with your credential, by the ID of this run's request.\n\n**Safe to use?** passes only a completed request with the right request ID, the right External ID and every required answer.",
         "height": 600,
         "width": 460,
         "color": 7
