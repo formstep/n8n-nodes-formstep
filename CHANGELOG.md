@@ -13,6 +13,7 @@ Brings the node's help text in line with the n8n guides, checked on n8n Cloud. N
 - The invoice example's no-answer node is now **No answer: hand it to a person**, with a task for your team instead of a message to the supplier: Formstep reminds the supplier while the request is open, and the branch runs only once it has ended.
 - New example, **Loan application: the happy path and the failures**: it reads the answers back from Formstep before using them, and sends a request that could not be made, that nobody answered, or that is still open when the run stops waiting, to a follow-up queue. [What was tested](docs/loan-failure-paths.md) lists each case and its result.
 - New example, **Loan application: Formstep Trigger or Wait node**: one click sends the same application both ways on one canvas, so you can compare them. It links to a form template you can copy. [Formstep Trigger or Wait node](docs/loan-wait-or-trigger.md) says which one suits what, and what was tested.
+- New example, **Collect and check insurance claim documents**: a claim email starts it, Formstep asks for the documents that claim needs, and the **Formstep Trigger** carries on when the customer answers. It asks once more for a file the AI flagged, and hands the rest to a person with the reason. It links to a form template you can copy. [Insurance claims, from the email to a complete file](docs/insurance-claims.md) lists what was tested.
 - The README follows the new guides: the core guide first, import with **Import JSON**, and no n8n version claims.
 
 ## 0.15.1 - 2026-12-14
