@@ -241,7 +241,10 @@ describe('example workflows', () => {
     expect(workflow.nodes.every((node) => node.credentials === undefined)).toBe(true)
   })
 
-  it.each(examples)('%s uses the newest node versions, and a first run emails nobody', (_file, workflow) => {
+  /** It works on emails, so a first run does send one: to the address on the policy, which the setup says to make your own. */
+  const EMAILS_ON_FIRST_RUN = 'formstep-insurance-claims.json'
+
+  it.each(examples)('%s uses the newest node versions, and a first run emails nobody unless its setup says so', (file, workflow) => {
     // Test requests never start a trigger, so a workflow that listens for its own request sends a real one without an invitation.
     const listens = workflow.nodes.some((node) => node.type === 'n8n-nodes-formstep.formstepTrigger')
     for (const node of workflow.nodes.filter((candidate) => candidate.type === 'n8n-nodes-formstep.formstepTrigger')) {
@@ -249,7 +252,7 @@ describe('example workflows', () => {
     }
     for (const node of workflow.nodes.filter((candidate) => /^n8n-nodes-formstep\.formstep(Tool)?$/.test(candidate.type))) {
       expect(node.typeVersion).toBe(5)
-      if (node.parameters.operation !== 'create') continue
+      if (node.parameters.operation !== 'create' || file === EMAILS_ON_FIRST_RUN) continue
       const real = listens && node.parameters.waitForOutcome !== true
       expect(node.parameters.additionalFields).toMatchObject(real ? { delivery: 'none' } : { test: true })
     }
@@ -316,6 +319,30 @@ describe('example workflows', () => {
     expect(next('Ask the applicant')).toEqual([['Wait for the applicant'], ['Form not created']])
     expect(next('Wait for the applicant')).toEqual([['Read the request from Formstep']])
     expect(next('Safe to use?')).toEqual([['Update the CRM'], ['Follow-up queue']])
+  })
+
+  it('asks for the claim documents, starts again on every ending, and asks once more only on a paid plan', () => {
+    const workflow = example('formstep-insurance-claims.json')
+    const next = (name: string) => workflow.connections[name]?.main?.map((targets) => targets.map((target) => target.node))
+    const node = (name: string) => workflow.nodes.find((candidate) => candidate.name === name)
+
+    const settings = (node('Settings')?.parameters.assignments as { assignments: Array<{ name: string; value: string }> }).assignments
+    expect(settings.find(({ name }) => name === 'formstep_plan')?.value).toBe('free')
+    expect(node('Ask the customer')?.parameters.additionalFields).toMatchObject({
+      delivery: "={{ $('Sort the emails').item.json.formstep_plan === 'free' ? 'none' : 'email' }}",
+    })
+    expect(node('Decide what is next')?.parameters.jsCode).toContain("claim.round === 1 && claim.formstep_plan !== 'free'")
+
+    const triggers = workflow.nodes.filter((candidate) => candidate.type === 'n8n-nodes-formstep.formstepTrigger')
+    expect(triggers.map((trigger) => [trigger.parameters.event, next(trigger.name)])).toEqual([
+      ['request_completed', [['One item per file']]],
+      ['request_expired', [['Decide what is next']]],
+      ['request_canceled', [['Decide what is next']]],
+    ])
+    expect(next('Ask the customer')).toEqual([['On the Free plan?'], ['Mark it for a person']])
+    expect(next('Ask again?')).toEqual([['Ask for a better copy'], ['Finish the claim']])
+    expect(next('Ask for a better copy')).toEqual([['Note that we asked again'], ['Finish the claim']])
+    expect(next('Finish the claim')).toEqual([['Tell the team']])
   })
 
   it('gives the agent Formstep tools with one $fromAI key per value', () => {
