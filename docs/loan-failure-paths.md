@@ -4,6 +4,8 @@
 
 ![The finished run on n8n: Ask the applicant, Wait for the applicant, Read the request from Formstep, Safe to use?, and one item leaving to Update the CRM](images/loan-happy-path.png)
 
+To see the same application done with the **Formstep Trigger** instead, read [Formstep Trigger or Wait node](loan-wait-or-trigger.md).
+
 ## How it protects your data
 
 - **Each run has its own resume URL.** With **Wait for the Outcome** on, **Ask the applicant** passes `$execution.resumeUrl` to Formstep, so you don't have to. Formstep leaves it out of the callback and of what **Get** returns. People in your Formstep workspace can see it on the request's page.

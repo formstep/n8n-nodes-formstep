@@ -241,13 +241,17 @@ describe('example workflows', () => {
     expect(workflow.nodes.every((node) => node.credentials === undefined)).toBe(true)
   })
 
-  it.each(examples)('%s uses the newest node versions and creates test requests, so a first run emails nobody', (_file, workflow) => {
+  it.each(examples)('%s uses the newest node versions, and a first run emails nobody', (_file, workflow) => {
+    // Test requests never start a trigger, so a workflow that listens for its own request sends a real one without an invitation.
+    const listens = workflow.nodes.some((node) => node.type === 'n8n-nodes-formstep.formstepTrigger')
     for (const node of workflow.nodes.filter((candidate) => candidate.type === 'n8n-nodes-formstep.formstepTrigger')) {
       expect(node.typeVersion).toBe(1.2)
     }
     for (const node of workflow.nodes.filter((candidate) => /^n8n-nodes-formstep\.formstep(Tool)?$/.test(candidate.type))) {
       expect(node.typeVersion).toBe(5)
-      if (node.parameters.operation === 'create') expect(node.parameters.additionalFields).toMatchObject({ test: true })
+      if (node.parameters.operation !== 'create') continue
+      const real = listens && node.parameters.waitForOutcome !== true
+      expect(node.parameters.additionalFields).toMatchObject(real ? { delivery: 'none' } : { test: true })
     }
   })
 
@@ -290,6 +294,28 @@ describe('example workflows', () => {
     expect(workflow.connections[wait!.name]?.main[0]?.[0]?.node).toBe(get!.name)
     expect(workflow.connections[get!.name]?.main[0]?.[0]?.node).toBe(check!.name)
     expect(workflow.connections[check!.name]?.main.map((targets) => targets[0]?.node)).toEqual(['Update the CRM', 'Follow-up queue'])
+  })
+
+  it('sends the loan application with the trigger and with a Wait node, and ends each in the same two places', () => {
+    const workflow = example('formstep-loan-wait-or-trigger.json')
+    const next = (name: string) => workflow.connections[name]?.main.map((targets) => targets.map((target) => target.node))
+    const node = (name: string) => workflow.nodes.find((candidate) => candidate.name === name)
+    expect(next('Applicant')).toEqual([['Send the link', 'Ask the applicant']])
+
+    expect(node('Send the link')?.parameters).toMatchObject({ formSource: 'existing', formId: { value: '' } })
+    expect(node('Send the link')?.parameters.waitForOutcome).not.toBe(true)
+    const triggers = workflow.nodes.filter((candidate) => candidate.type === 'n8n-nodes-formstep.formstepTrigger')
+    expect(triggers.map((trigger) => [trigger.parameters.event, next(trigger.name)])).toEqual([
+      ['request_completed', [['Every answer there?']]],
+      ['request_expired', [['Follow-up queue (trigger)']]],
+      ['request_canceled', [['Follow-up queue (trigger)']]],
+    ])
+    expect(next('Every answer there?')).toEqual([['Update the CRM (trigger)'], ['Follow-up queue (trigger)']])
+
+    expect(node('Ask the applicant')?.parameters).toMatchObject({ formSource: 'inline', waitForOutcome: true })
+    expect(next('Ask the applicant')).toEqual([['Wait for the applicant'], ['Form not created']])
+    expect(next('Wait for the applicant')).toEqual([['Read the request from Formstep']])
+    expect(next('Safe to use?')).toEqual([['Update the CRM'], ['Follow-up queue']])
   })
 
   it('gives the agent Formstep tools with one $fromAI key per value', () => {
