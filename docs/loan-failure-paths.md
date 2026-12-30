@@ -6,6 +6,7 @@
 
 ## How it protects your data
 
+- **Each run has its own resume URL.** With **Wait for the Outcome** on, **Ask the applicant** passes `$execution.resumeUrl` to Formstep, so you don't have to. Formstep leaves it out of the callback and of what **Get** returns. People in your Formstep workspace can see it on the request's page.
 - **The callback only wakes the run.** Formstep signs every callback, but n8n's Wait node does not check the signature. So after the Wait node, the workflow reads the request from Formstep with your credential, by the ID that **Ask the applicant** returned. Nothing from the callback's body reaches the CRM.
 - **Safe to use?** lets a request through only when it is completed, its request ID and External ID are the ones this run created, and every required answer is there.
 - **The request expires before the run stops waiting**: 7 days against 8. In that order nobody can answer after the run has moved on.

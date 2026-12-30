@@ -19,7 +19,7 @@
     },
     {
       "parameters": {
-        "content": "## 1. Ask, then wait\n**Wait for the Outcome** gives Formstep this run's own resume URL. Treat it as a secret: whoever has it can wake the run.\n\nThe request expires after 7 days, and expiry wakes the run too. **Limit Wait Time** is 8 days, a backstop for a callback that never arrives. Keep it longer than the expiry, so nobody can answer after the run has moved on.",
+        "content": "## 1. Ask, then wait\n**Wait for the Outcome** passes `$execution.resumeUrl`, this run's own resume URL, to Formstep. Treat it as a secret: whoever has it can wake the run.\n\nThe request expires after 7 days, and expiry wakes the run too. **Limit Wait Time** is 8 days, a backstop for a callback that never arrives. Keep it longer than the expiry, so nobody can answer after the run has moved on.",
         "height": 600,
         "width": 700,
         "color": 7
